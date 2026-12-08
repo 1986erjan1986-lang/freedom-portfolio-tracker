@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Мой брокерский портфель</h2>
+    <div>
+        <a href="{% url 'refresh_prices' %}" class="btn btn-outline-primary me-2">Обновить котировки</a>
+        <a href="{% url 'transaction_create' %}" class="btn btn-success">+ Добавить сделку</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body">
+                <h6 class="text-muted">Активы США (USD)</h6>
+                <h3>${{ total_usd }}</h3>
+                <small class="{% if pnl_usd >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    Результат: {% if pnl_usd >= 0 %}+{% endif %}${{ pnl_usd }}
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-success">
+            <div class="card-body">
+                <h6 class="text-muted">Активы KASE (KZT)</h6>
+                <h3>{{ total_kzt }} ₸</h3>
+                <small class="{% if pnl_kzt >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    Результат: {% if pnl_kzt >= 0 %}+{% endif %}{{ pnl_kzt }} ₸
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm bg-dark text-white">
+            <div class="card-body">
+                <h6 class="text-secondary">Общий капитал (курс НБ РК: {{ usd_rate }} ₸)</h6>
+                <h3>{{ grand_total_kzt }} ₸</h3>
+                <small class="text-info">Автопересчет USD + KZT</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Тикер</th>
+                    <th>Биржа</th>
+                    <th>Кол-во</th>
+                    <th>Ср. цена</th>
+                    <th>Тек. цена</th>
+                    <th>Стоимость</th>
+                    <th>Прибыль / Убыток</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in positions %}
+                <tr>
+                    <td><strong>{{ p.asset.ticker }}</strong><br><small class="text-muted">{{ p.asset.name }}</small></td>
+                    <td><span class="badge bg-secondary">{{ p.asset.exchange }}</span></td>
+                    <td>{{ p.qty }} шт.</td>
+                    <td>{{ p.avg_price }} {{ p.asset.currency }}</td>
+                    <td>{{ p.asset.current_price }} {{ p.asset.currency }}</td>
+                    <td><strong>{{ p.current_val }} {{ p.asset.currency }}</strong></td>
+                    <td class="{% if p.pnl >= 0 %}text-success{% else %}text-danger{% endif %} fw-bold">
+                        {% if p.pnl >= 0 %}+{% endif %}{{ p.pnl }} {{ p.asset.currency }} ({{ p.pnl_pct }}%)
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center py-4">В портфеле пока нет открытых позиций.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
